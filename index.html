@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chess King — Royal Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/board.css" />
+</head>
+<body>
+  <!-- TOP HEADER BAR -->
+  <header class="top-bar">
+    <button class="profile-pill" onclick="App.openModal('profileModal')">
+      <span id="hdrAvatar" class="avatar-circle">👑</span>
+      <div class="profile-meta">
+        <span id="hdrName" class="player-name">Royal Player</span>
+        <span id="hdrRank" class="player-rank">🏆 1200 Trophies</span>
+      </div>
+    </button>
+
+    <div class="currency-group">
+      <div class="coin-pill" onclick="App.openModal('spinModal')">
+        <span>🪙</span>
+        <strong id="hdrCoins">1,000</strong>
+        <span class="plus-badge">+</span>
+      </div>
+      <button class="icon-btn" onclick="App.openModal('rulesModal')" title="Game Rules">?</button>
+      <button class="icon-btn" id="soundToggleBtn" onclick="App.toggleSound()" title="Sound">🔊</button>
+    </div>
+  </header>
+
+  <!-- ==================== LOBBY SCREEN ==================== -->
+  <main id="lobbyScreen" class="screen active">
+    <div class="hero-banner">
+      <div class="crown-glow">♔</div>
+      <h1 class="game-title">CHESS KING</h1>
+      <p class="game-subtitle">ROYAL TOURNAMENT EDITION</p>
+    </div>
+
+    <!-- Quick Action Ribbons -->
+    <div class="quick-grid">
+      <button class="feature-tile tile-daily" onclick="App.openModal('dailyModal')">
+        <span class="tile-badge" id="dailyDot">!</span>
+        <span class="tile-icon">📅</span>
+        <span class="tile-label">Daily Gift</span>
+      </button>
+      <button class="feature-tile tile-spin" onclick="App.openModal('spinModal')">
+        <span class="tile-icon">🎡</span>
+        <span class="tile-label">Lucky Spin</span>
+      </button>
+      <button class="feature-tile tile-shop" onclick="App.openModal('shopModal')">
+        <span class="tile-icon">🛍️</span>
+        <span class="tile-label">Piece Shop</span>
+      </button>
+      <button class="feature-tile tile-rank" onclick="App.openModal('leaderboardModal')">
+        <span class="tile-icon">📊</span>
+        <span class="tile-label">Leaderboard</span>
+      </button>
+    </div>
+
+    <!-- Match Configuration Card -->
+    <section class="royal-card config-card">
+      <div class="config-row">
+        <label>⚔️ Game Mode</label>
+        <div class="pill-selector" id="modeSelector">
+          <button class="sel-btn active" data-val="ai">Vs Computer</button>
+          <button class="sel-btn" data-val="pvp">Pass & Play</button>
+        </div>
+      </div>
+
+      <div class="config-row" id="difficultyRow">
+        <label>🤖 Bot Level</label>
+        <div class="pill-selector" id="diffSelector">
+          <button class="sel-btn" data-val="1">Easy</button>
+          <button class="sel-btn active" data-val="2">Medium</button>
+          <button class="sel-btn" data-val="3">Master</button>
+        </div>
+      </div>
+
+      <div class="config-row">
+        <label>⏱️ Chess Clock</label>
+        <div class="pill-selector" id="timeSelector">
+          <button class="sel-btn active" data-val="0">Classic</button>
+          <button class="sel-btn" data-val="180">3 Min</button>
+          <button class="sel-btn" data-val="300">5 Min</button>
+          <button class="sel-btn" data-val="600">10 Min</button>
+        </div>
+      </div>
+
+      <div class="config-row">
+        <label>🪙 Entry Stake</label>
+        <div class="pill-selector" id="stakeSelector">
+          <button class="sel-btn active" data-val="0">Free</button>
+          <button class="sel-btn" data-val="100">100</button>
+          <button class="sel-btn" data-val="250">250</button>
+          <button class="sel-btn" data-val="500">500</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Play Buttons -->
+    <div class="cta-stack">
+      <button class="btn-royal btn-play" onclick="App.startStandardMatch()">
+        <span>▶ PLAY ROYAL MATCH</span>
+        <small id="prizePreview">Win +50 Coins & +25 Trophies</small>
+      </button>
+
+      <button class="btn-royal btn-tourney" onclick="App.openModal('tournamentModal')">
+        <span>👑 CHESS KING TOURNAMENT</span>
+        <small>8-Player Knockout • Win 2,500 Coins + Crown!</small>
+      </button>
+    </div>
+  </main>
+
+  <!-- ==================== GAME SCREEN ==================== -->
+  <main id="gameScreen" class="screen">
+    <!-- Top Opponent Bar -->
+    <div class="player-strip top-player">
+      <div class="p-info">
+        <span class="p-avatar" id="oppAvatar">🤖</span>
+        <div>
+          <div class="p-name" id="oppName">Royal Bot (Medium)</div>
+          <div class="captured-row" id="capturedByBlack"></div>
+        </div>
+      </div>
+      <div class="strip-right">
+        <div class="chat-bubble" id="oppBubble">Good luck! 👑</div>
+        <div class="clock-box" id="blackClock">--:--</div>
+      </div>
+    </div>
+
+    <!-- Tournament Banner -->
+    <div id="tourneyMatchBanner" class="tourney-strip hidden">
+      🏆 TOURNAMENT: <span id="tourneyStageLabel">QUARTER-FINAL</span>
+    </div>
+
+    <!-- 3D Golden Chess Board Frame -->
+    <div class="board-frame">
+      <div id="chessBoard" class="chess-board theme-wood skin-classic"></div>
+    </div>
+
+    <!-- Move History Ticker -->
+    <div class="history-bar">
+      <span class="hist-title">📜 Moves:</span>
+      <div id="moveHistoryList" class="hist-scroll">Game started...</div>
+    </div>
+
+    <!-- Bottom Human Player Bar -->
+    <div class="player-strip bottom-player">
+      <div class="p-info">
+        <span class="p-avatar" id="myGameAvatar">👑</span>
+        <div>
+          <div class="p-name" id="myGameName">You (White)</div>
+          <div class="captured-row" id="capturedByWhite"></div>
+        </div>
+      </div>
+      <div class="strip-right">
+        <div class="chat-bubble" id="myBubble">Let's play!</div>
+        <div class="clock-box active-turn" id="whiteClock">--:--</div>
+      </div>
+    </div>
+
+    <!-- Bottom Controls -->
+    <div class="game-controls">
+      <button class="ctrl-btn" onclick="App.confirmQuit()">🏠 Lobby</button>
+      <button class="ctrl-btn" onclick="App.undoMove()">↩️ Undo</button>
+      <button class="ctrl-btn btn-hint" onclick="App.useHint()">💡 Hint <span id="hintCostTag">(Free)</span></button>
+      <button class="ctrl-btn" onclick="App.openModal('themeModal')">🎨 Theme</button>
+      <button class="ctrl-btn" onclick="App.openModal('chatModal')">💬 Chat</button>
+    </div>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Battleground & Board Theme Modal -->
+  <div id="themeModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <h2>🗺️ Battleground & Board Theme</h2>
+        <button class="close-btn" onclick="App.closeModal('themeModal')">✕</button>
+      </div>
+      <p class="modal-sub">Choose a classic board or picture battleground!</p>
+      <div id="boardThemeGrid" class="theme-grid"></div>
+    </div>
+  </div>
+
+  <!-- 1. Custom Piece Skins Shop -->
+  <div id="shopModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <h2>🛍️ Royal Piece Skins</h2>
+        <button class="close-btn" onclick="App.closeModal('shopModal')">✕</button>
+      </div>
+      <p class="modal-sub">Unlock royal chess sets with your coins!</p>
+      <div id="skinsGrid" class="skins-grid"></div>
+    </div>
+  </div>
+
+  <!-- 2. Daily Rewards -->
+  <div id="dailyModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <h2>📅 7-Day Daily Rewards</h2>
+        <button class="close-btn" onclick="App.closeModal('dailyModal')">✕</button>
+      </div>
+      <p class="modal-sub">Login daily to build your Royal Streak!</p>
+      <div id="dailyGrid" class="daily-grid"></div>
+      <button id="claimDailyBtn" class="btn-royal btn-play full-w" onclick="Modes.claimDaily()">CLAIM TODAY'S REWARD</button>
+    </div>
+  </div>
+
+  <!-- 3. Lucky Spin Wheel -->
+  <div id="spinModal" class="modal-backdrop">
+    <div class="modal-box center-text">
+      <div class="modal-hdr">
+        <h2>🎡 Royal Lucky Spin</h2>
+        <button class="close-btn" onclick="App.closeModal('spinModal')">✕</button>
+      </div>
+      <div class="wheel-wrap">
+        <div class="wheel-pointer">▼</div>
+        <div id="spinWheel" class="spin-wheel"></div>
+      </div>
+      <p id="spinStatus" class="modal-sub">Spin to win up to 1,000 Royal Coins!</p>
+      <button id="spinBtn" class="btn-royal btn-tourney full-w" onclick="Modes.spinWheel()">SPIN NOW (FREE)</button>
+    </div>
+  </div>
+
+  <!-- 4. Player Profile & Achievements -->
+  <div id="profileModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <h2>👤 Royal Profile & Badges</h2>
+        <button class="close-btn" onclick="App.closeModal('profileModal')">✕</button>
+      </div>
+      <div class="profile-edit">
+        <div class="avatar-picker" id="avatarPicker"></div>
+        <input type="text" id="playerNameInput" maxlength="16" placeholder="Enter your name" />
+        <div class="profile-row-2">
+          <select id="playerGenderInput" class="profile-select">
+            <option value="">Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+          <input type="number" id="playerAgeInput" min="5" max="110" placeholder="Age" />
+        </div>
+        <input type="text" id="playerPlaceInput" maxlength="28" placeholder="City / Place (e.g., Jhansi)" />
+        <button class="btn-small" onclick="App.saveProfileDetails()">Save Profile</button>
+      </div>
+      <div id="profileBioLine" class="profile-bio-line"></div>
+      <div class="stats-row" id="profileStats"></div>
+      <h3 class="sec-heading">🏆 Achievements</h3>
+      <div id="achievementsList" class="ach-list"></div>
+    </div>
+  </div>
+
+  <!-- 5. Leaderboard & Weekly Rewards -->
+  <div id="leaderboardModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <h2>📊 Royal Leaderboard</h2>
+        <button class="close-btn" onclick="App.closeModal('leaderboardModal')">✕</button>
+      </div>
+      <div class="lb-reward-banner">
+        <div>
+          <strong>🎁 Weekly Rank Reward</strong>
+          <div id="lbRewardDesc">Top 3 players win +1,000 Coins!</div>
+        </div>
+        <button id="claimLbBtn" class="btn-small gold-btn" onclick="Modes.claimLeaderboardReward()">Claim</button>
+      </div>
+      <div id="leaderboardList" class="lb-list"></div>
+    </div>
+  </div>
+
+  <!-- 6. Chess King Knockout Tournament -->
+  <div id="tournamentModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <h2>👑 Chess King Tournament</h2>
+        <button class="close-btn" onclick="App.closeModal('tournamentModal')">✕</button>
+      </div>
+      <p class="modal-sub">Win 3 Knockout Matches (QF → SF → Final) for <strong>2,500 Coins</strong>!</p>
+      <div id="bracketView" class="bracket-view"></div>
+      <div class="tourney-actions">
+        <button id="tourneyActionBtn" class="btn-royal btn-tourney full-w" onclick="Modes.advanceTournament()">ENTER TOURNAMENT (300 🪙)</button>
+        <button id="tourneyResetBtn" class="ctrl-btn full-w hidden" onclick="Modes.resetTournament()">Reset Bracket</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Quick & Custom Chat Modal -->
+  <div id="chatModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <h2>💬 Royal Chat</h2>
+        <button class="close-btn" onclick="App.closeModal('chatModal')">✕</button>
+      </div>
+      <form class="custom-chat-form" onsubmit="App.sendCustomChat(event)">
+        <input type="text" id="customChatInput" maxlength="60" placeholder="Type your custom message..." />
+        <button type="submit" class="btn-small">Send</button>
+      </form>
+      <div class="chat-grid" id="quickChatGrid"></div>
+    </div>
+  </div>
+
+  <!-- 8. Pawn Promotion Modal -->
+  <div id="promoModal" class="modal-backdrop">
+    <div class="modal-box center-text">
+      <h2>👑 Promote Your Pawn</h2>
+      <div class="promo-choices" id="promoChoices"></div>
+    </div>
+  </div>
+
+  <!-- 9. Match Result Modal -->
+  <div id="resultModal" class="modal-backdrop">
+    <div class="modal-box center-text result-box">
+      <div id="resultCrown" class="result-crown">🏆</div>
+      <h2 id="resultTitle">CHECKMATE!</h2>
+      <p id="resultSub">You defeated Royal Bot</p>
+      <div id="resultRewards" class="reward-pill">+200 Coins • +30 Trophies</div>
+      <button id="resultNextBtn" class="btn-royal btn-play full-w" onclick="App.handleResultContinue()">CONTINUE</button>
+    </div>
+  </div>
+
+  <!-- 10. Rules Modal -->
+  <div id="rulesModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <h2>❓ Game Rules</h2>
+        <button class="close-btn" onclick="App.closeModal('rulesModal')">✕</button>
+      </div>
+
+      <div class="rules-tabs">
+        <button id="tabStdRules" class="rules-tab active" onclick="App.switchRulesTab('std')">♟️ Chess Rules</button>
+        <button id="tabKingRules" class="rules-tab" onclick="App.switchRulesTab('king')">👑 Chess King</button>
+      </div>
+
+      <div id="rulesContent" class="rules-body"></div>
+    </div>
+  </div>
+
+  <!-- Scripts in Dependency Order -->
+  <script src="js/state.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/modes.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
