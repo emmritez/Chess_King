@@ -38,6 +38,16 @@ const App = (() => {
     maybeTriggerBotMove();
   }
 
+  function startStandardMatch(mode = 'bot') {
+    closeAllModals();
+    createFreshGame(mode);
+  }
+
+  function startTournamentMatch() {
+    closeAllModals();
+    createFreshGame('tournament');
+  }
+
   function createFallbackBoard() {
     const emptyRow = () => Array(8).fill(null);
     const b = Array.from({ length: 8 }, emptyRow);
@@ -101,7 +111,6 @@ const App = (() => {
     if (typeof ChessEngine !== 'undefined' && typeof ChessEngine.getLegalMoves === 'function') {
       return ChessEngine.getLegalMoves(game.board, r, c, game.turn, game.lastMove) || [];
     }
-    // Fallback basic moves if engine helper differs
     const piece = game.board[r][c];
     if (!piece || piece[0] !== game.turn) return [];
     const moves = [];
@@ -124,7 +133,6 @@ const App = (() => {
 
     game.hintMove = null;
 
-    // If a move is selected and user clicks one of the legal target squares
     if (game.selected) {
       const chosen = game.legalMoves.find(m => m.toR === r && m.toC === c);
       if (chosen) {
@@ -185,7 +193,6 @@ const App = (() => {
     game.board[move.toR][move.toC] = move.promotion || movingPiece;
     game.board[move.fromR][move.fromC] = null;
 
-    // Handle castling rook shift if standard rank move
     if (movingPiece && movingPiece[1] === 'K' && Math.abs(move.toC - move.fromC) === 2) {
       const row = move.fromR;
       if (move.toC === 6) {
@@ -239,7 +246,6 @@ const App = (() => {
       }
     }
 
-    // Fallback check if king is missing
     let hasWhiteKing = false;
     let hasBlackKing = false;
     for (let r = 0; r < 8; r++) {
@@ -475,6 +481,33 @@ const App = (() => {
     }
   }
 
+  function setBoardTheme(themeName) {
+    if (typeof State !== 'undefined' && typeof State.setBoardTheme === 'function') {
+      State.setBoardTheme(themeName);
+    } else if (typeof State !== 'undefined' && typeof State.get === 'function') {
+      State.get().boardTheme = themeName;
+      if (typeof State.save === 'function') State.save();
+    }
+    renderBoard();
+  }
+
+  function setSkin(skinName) {
+    if (typeof State !== 'undefined' && typeof State.setSkin === 'function') {
+      State.setSkin(skinName);
+    } else if (typeof State !== 'undefined' && typeof State.get === 'function') {
+      State.get().skin = skinName;
+      if (typeof State.save === 'function') State.save();
+    }
+    renderBoard();
+  }
+
+  function openShop() { openModal('shopModal'); }
+  function openDaily() { openModal('dailyModal'); }
+  function openWheel() { openModal('wheelModal'); }
+  function openProfile() { openModal('profileModal'); }
+  function openLeaderboard() { openModal('leaderboardModal'); }
+  function openChat() { openModal('chatModal'); }
+
   function openModal(id) {
     const el = document.getElementById(id);
     if (el) el.classList.add('open');
@@ -483,6 +516,10 @@ const App = (() => {
   function closeModal(id) {
     const el = document.getElementById(id);
     if (el) el.classList.remove('open');
+  }
+
+  function closeAllModals() {
+    document.querySelectorAll('.modal-backdrop.open').forEach(el => el.classList.remove('open'));
   }
 
   function isAnyModalOpen() {
@@ -498,13 +535,24 @@ const App = (() => {
   return {
     init,
     createFreshGame,
+    startStandardMatch,
+    startTournamentMatch,
     handleSquareClick,
     selectPromotion,
     requestHint,
     resignMatch,
     renderBoard,
     renderAll,
+    setBoardTheme,
+    setSkin,
+    openShop,
+    openDaily,
+    openWheel,
+    openProfile,
+    openLeaderboard,
+    openChat,
     openModal,
-    closeModal
+    closeModal,
+    closeAllModals
   };
 })();
