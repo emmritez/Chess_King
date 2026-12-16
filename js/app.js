@@ -277,6 +277,12 @@ const App = (() => {
       State.recordMatchResult(winnerColor, currentMode);
     }
 
+    if (winnerColor === 'w' && typeof State !== 'undefined' && typeof State.addCoins === 'function') {
+      State.addCoins(100);
+    } else if (typeof State !== 'undefined' && typeof State.addCoins === 'function') {
+      State.addCoins(25);
+    }
+
     const crownEl = document.getElementById('resultCrown');
     const titleEl = document.getElementById('resultTitle');
     const subEl = document.getElementById('resultSubtitle');
@@ -295,6 +301,7 @@ const App = (() => {
       rewardEl.textContent = winnerColor === 'w' ? '+100 Royal Coins' : '+25 Participation Coins';
     }
 
+    syncHeader();
     openModal('resultModal');
   }
 
@@ -468,11 +475,52 @@ const App = (() => {
     }
   }
 
+  function syncHeader() {
+    if (typeof State === 'undefined' || typeof State.get !== 'function') return;
+    const d = State.get();
+    const coinEl = document.getElementById('headerCoins') || document.getElementById('coinCount');
+    if (coinEl && typeof d.coins !== 'undefined') {
+      coinEl.textContent = Number(d.coins).toLocaleString();
+    }
+    const nameEl = document.getElementById('headerPlayerName') || document.getElementById('playerNameDisplay');
+    if (nameEl && d.name) {
+      nameEl.textContent = d.name;
+    }
+  }
+
+  function saveProfileDetails() {
+    if (typeof State === 'undefined' || typeof State.get !== 'function') return;
+    const d = State.get();
+    const nameInp = document.getElementById('profileNameInput') || document.getElementById('playerNameInput');
+    const bioInp = document.getElementById('profileBioInput') || document.getElementById('playerBioInput');
+    const titleSel = document.getElementById('profileTitleSelect') || document.getElementById('playerTitleSelect');
+
+    if (nameInp && nameInp.value.trim()) d.name = nameInp.value.trim();
+    if (bioInp) d.bio = bioInp.value.trim();
+    if (titleSel) d.title = titleSel.value;
+
+    if (typeof State.save === 'function') State.save();
+    syncHeader();
+    closeModal('profileModal');
+  }
+
+  function switchRulesTab(tabName) {
+    const tab = tabName === 'rules' ? 'rules' : 'guide';
+    document.querySelectorAll('[data-rules-tab]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.rulesTab === tab);
+    });
+    const guidePanel = document.getElementById('rulesGuidePanel');
+    const rulesPanel = document.getElementById('rulesListPanel');
+    if (guidePanel) guidePanel.style.display = tab === 'guide' ? 'block' : 'none';
+    if (rulesPanel) rulesPanel.style.display = tab === 'rules' ? 'block' : 'none';
+  }
+
   function renderAll() {
     renderBoard();
     renderClocks();
     renderHistory();
     renderCaptured();
+    syncHeader();
   }
 
   function playSound(type) {
@@ -543,6 +591,9 @@ const App = (() => {
     resignMatch,
     renderBoard,
     renderAll,
+    syncHeader,
+    saveProfileDetails,
+    switchRulesTab,
     setBoardTheme,
     setSkin,
     openShop,
