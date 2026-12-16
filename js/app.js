@@ -1,22 +1,43 @@
 const App = (() => {
-  const DEFAULT_CLOCK = 180; // 3 minutes per side
+  const QUICK_CHATS = [
+    'Good luck! 👑',
+    'Nice move! 👏',
+    'Check coming! ⚔️',
+    'Whoa, tricky! 😅',
+    'Well played! 🤝',
+    'Rematch? 🔥'
+  ];
+
+  const PROMO_PIECES = ['Q', 'R', 'B', 'N'];
 
   let game = null;
-  let clocks = { w: DEFAULT_CLOCK, b: DEFAULT_CLOCK };
+  let clocks = { w: 180, b: 180 };
   let clockInterval = null;
   let aiTimer = null;
   let pendingPromoMove = null;
-  let currentMode = 'bot'; // 'bot' | 'pvp' | 'tournament'
+  let currentMode = 'ai'; // 'ai' | 'pvp'
+  let matchConfig = { mode: 'ai', diff: 2, time: 0, stake: 0 };
 
-  function createFreshGame(mode = currentMode) {
-    currentMode = mode;
+  function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(sc => {
+      sc.classList.toggle('active', sc.id === screenId);
+    });
+  }
+
+  function createFreshGame(cfg = matchConfig) {
+    matchConfig = { ...matchConfig, ...cfg };
+    currentMode = matchConfig.mode || 'ai';
+
     if (aiTimer) {
       clearTimeout(aiTimer);
       aiTimer = null;
     }
 
+    const startSec = Number(matchConfig.time) > 0 ? Number(matchConfig.time) : 180;
+    clocks = { w: startSec, b: startSec };
+
     game = {
-      board: typeof ChessEngine !== 'undefined' && ChessEngine.createInitialBoard
+      board: typeof ChessEngine !== 'undefined' && typeof ChessEngine.createInitialBoard === 'function'
         ? ChessEngine.createInitialBoard()
         : createFallbackBoard(),
       turn: 'w',
@@ -25,27 +46,34 @@ const App = (() => {
       lastMove: null,
       hintMove: null,
       history: [],
+      snapshots: [],
       captured: { w: [], b: [] },
       gameOver: false,
       winner: null,
       reason: ''
     };
 
-    clocks = { w: DEFAULT_CLOCK, b: DEFAULT_CLOCK };
     pendingPromoMove = null;
+    updateMatchLabels();
     renderAll();
     startClock();
     maybeTriggerBotMove();
   }
 
-  function startStandardMatch(mode = 'bot') {
+  function startStandardMatch() {
     closeAllModals();
-    createFreshGame(mode);
+    showScreen('gameScreen');
+    createFreshGame(matchConfig);
   }
 
-  function startTournamentMatch() {
-    closeAllModals();
-    createFreshGame('tournament');
+  function confirmQuit() {
+    stopClock();
+    if (aiTimer) {
+      clearTimeout(aiTimer);
+      aiTimer = null;
+    }
+    showScreen('lobbyScreen');
+    syncHeader();
   }
 
   function createFallbackBoard() {
@@ -61,16 +89,37 @@ const App = (() => {
     return b;
   }
 
+  function updateMatchLabels() {
+    const oppNameEl = document.getElementById('oppName');
+    const oppAvEl = document.getElementById('oppAvatar');
+    const myNameEl = document.getElementById('myGameName');
+    const myAvEl = document.getElementById('myGameAvatar');
+    const st = (typeof State !== 'undefined' && typeof State.get === 'function') ? State.get() : null;
+
+    if (myNameEl) myNameEl.textContent = (st && st.name) ? `${st.name} (White)` : 'You (White)';
+    if (myAvEl && st && st.avatar) myAvEl.textContent = st.avatar;
+
+    if (currentMode === 'pvp') {
+      if (oppNameEl) oppNameEl.textContent = 'Player 2 (Black)';
+      if (oppAvEl) oppAvEl.textContent = '♟️';
+    } else {
+      const diffLabels = { 1: 'Easy', 2: 'Medium', 3: 'Master' };
+      if (oppNameEl) oppNameEl.textContent = `Royal Bot (${diffLabels[matchConfig.diff] || 'Medium'})`;
+      if (oppAvEl) oppAvEl.textContent = '🤖';
+    }
+  }
+
   function startClock() {
     stopClock();
+    if (Number(matchConfig.time) <= 0) {
+      renderClocks(true);
+      return;
+    }
     clockInterval = setInterval(() => {
-      if (!game || game.gameOver) return;
-      if (isAnyModalOpen()) return;
-
+      if (!game || game.gameOver || isAnyModalOpen()) return;
       const activeColor = game.turn;
       clocks[activeColor] = Math.max(0, clocks[activeColor] - 1);
-      renderClocks();
-
+      renderClocks(false);
       if (clocks[activeColor] <= 0) {
         finishGame(activeColor === 'w' ? 'b' : 'w', 'Time out');
       }
@@ -91,18 +140,18 @@ const App = (() => {
     return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
   }
 
-  function renderClocks() {
+  function renderClocks(isClassic = Number(matchConfig.time) <= 0) {
     const wEl = document.getElementById('whiteClock');
     const bEl = document.getElementById('blackClock');
     if (wEl) {
-      wEl.textContent = formatClock(clocks.w);
+      wEl.textContent = isClassic ? '∞' : formatClock(clocks.w);
       wEl.classList.toggle('active-turn', game && game.turn === 'w' && !game.gameOver);
-      wEl.classList.toggle('danger', clocks.w <= 20);
+      wEl.classList.toggle('danger', !isClassic && clocks.w <= 20);
     }
     if (bEl) {
-      bEl.textContent = formatClock(clocks.b);
+      bEl.textContent = isClassic ? '∞' : formatClock(clocks.b);
       bEl.classList.toggle('active-turn', game && game.turn === 'b' && !game.gameOver);
-      bEl.classList.toggle('danger', clocks.b <= 20);
+      bEl.classList.toggle('danger', !isClassic && clocks.b <= 20);
     }
   }
 
@@ -127,9 +176,8 @@ const App = (() => {
   }
 
   function handleSquareClick(r, c) {
-    if (!game || game.gameOver) return;
-    if (isAnyModalOpen()) return;
-    if (currentMode === 'bot' && game.turn === 'b') return;
+    if (!game || game.gameOver || isAnyModalOpen()) return;
+    if (currentMode === 'ai' && game.turn === 'b') return;
 
     game.hintMove = null;
 
@@ -182,6 +230,14 @@ const App = (() => {
   function executeMove(move) {
     if (!game || game.gameOver) return;
 
+    game.snapshots.push({
+      board: game.board.map(row => row.slice()),
+      turn: game.turn,
+      lastMove: game.lastMove ? { ...game.lastMove } : null,
+      history: game.history.slice(),
+      captured: { w: game.captured.w.slice(), b: game.captured.b.slice() }
+    });
+
     const movingPiece = game.board[move.fromR][move.fromC];
     const targetPiece = game.board[move.toR][move.toC];
 
@@ -212,7 +268,9 @@ const App = (() => {
       piece: movingPiece
     };
 
-    const notation = formatMoveNotation(move, movingPiece, Boolean(targetPiece));
+    const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+    const tag = movingPiece ? movingPiece[1] : '';
+    const notation = `${tag}${files[move.fromC]}${8 - move.fromR}${targetPiece ? 'x' : '-'}${files[move.toC]}${8 - move.toR}`;
     game.history.push(notation);
 
     game.selected = null;
@@ -229,12 +287,32 @@ const App = (() => {
     }
   }
 
-  function formatMoveNotation(move, piece, isCapture) {
-    const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-    const fromSq = `${files[move.fromC]}${8 - move.fromR}`;
-    const toSq = `${files[move.toC]}${8 - move.toR}`;
-    const tag = piece ? piece[1] : '';
-    return `${tag}${fromSq}${isCapture ? 'x' : '-'}${toSq}`;
+  function undoMove() {
+    if (!game || game.gameOver || !game.snapshots.length) return;
+    if (aiTimer) {
+      clearTimeout(aiTimer);
+      aiTimer = null;
+    }
+
+    const stepsBack = (currentMode === 'ai' && game.turn === 'w' && game.snapshots.length >= 2) ? 2 : 1;
+    let snap = null;
+    for (let i = 0; i < stepsBack && game.snapshots.length > 0; i++) {
+      snap = game.snapshots.pop();
+    }
+    if (!snap) return;
+
+    game.board = snap.board.map(row => row.slice());
+    game.turn = snap.turn;
+    game.lastMove = snap.lastMove ? { ...snap.lastMove } : null;
+    game.history = snap.history.slice();
+    game.captured = { w: snap.captured.w.slice(), b: snap.captured.b.slice() };
+    game.selected = null;
+    game.legalMoves = [];
+    game.hintMove = null;
+
+    playSound('select');
+    renderAll();
+    maybeTriggerBotMove();
   }
 
   function evaluateGameEnd() {
@@ -273,47 +351,39 @@ const App = (() => {
     stopClock();
     playSound('end');
 
-    if (typeof State !== 'undefined' && typeof State.recordMatchResult === 'function') {
-      State.recordMatchResult(winnerColor, currentMode);
-    }
-
-    if (winnerColor === 'w' && typeof State !== 'undefined' && typeof State.addCoins === 'function') {
-      State.addCoins(100);
-    } else if (typeof State !== 'undefined' && typeof State.addCoins === 'function') {
-      State.addCoins(25);
+    const rewardCoins = winnerColor === 'w' ? 100 : 25;
+    if (typeof State !== 'undefined' && typeof State.addCoins === 'function') {
+      State.addCoins(rewardCoins);
     }
 
     const crownEl = document.getElementById('resultCrown');
     const titleEl = document.getElementById('resultTitle');
-    const subEl = document.getElementById('resultSubtitle');
-    const rewardEl = document.getElementById('resultReward');
+    const subEl = document.getElementById('resultSub');
+    const rewEl = document.getElementById('resultRewards');
 
     if (crownEl) crownEl.textContent = winnerColor === 'w' ? '👑' : winnerColor === 'b' ? '🤖' : '🤝';
-    if (titleEl) {
-      titleEl.textContent = winnerColor === 'w'
-        ? 'VICTORY!'
-        : winnerColor === 'b'
-          ? 'DEFEAT!'
-          : 'DRAW!';
-    }
+    if (titleEl) titleEl.textContent = winnerColor === 'w' ? 'VICTORY!' : winnerColor === 'b' ? 'DEFEAT!' : 'DRAW!';
     if (subEl) subEl.textContent = reason || 'Match completed';
-    if (rewardEl) {
-      rewardEl.textContent = winnerColor === 'w' ? '+100 Royal Coins' : '+25 Participation Coins';
-    }
+    if (rewEl) rewEl.textContent = `+${rewardCoins} Coins`;
 
     syncHeader();
     openModal('resultModal');
   }
 
+  function handleResultContinue() {
+    closeModal('resultModal');
+    createFreshGame(matchConfig);
+  }
+
   function maybeTriggerBotMove() {
-    if (!game || game.gameOver || currentMode !== 'bot' || game.turn !== 'b') return;
+    if (!game || game.gameOver || currentMode !== 'ai' || game.turn !== 'b') return;
 
     aiTimer = setTimeout(() => {
       if (!game || game.gameOver || game.turn !== 'b') return;
 
       let chosen = null;
       if (typeof ChessAI !== 'undefined' && typeof ChessAI.chooseMove === 'function') {
-        chosen = ChessAI.chooseMove(game.board, 'b', game.lastMove);
+        chosen = ChessAI.chooseMove(game.board, 'b', game.lastMove, matchConfig.diff);
       }
 
       if (!chosen) {
@@ -322,8 +392,7 @@ const App = (() => {
           for (let c = 0; c < 8; c++) {
             const p = game.board[r][c];
             if (p && p[0] === 'b') {
-              const mList = getLegalMovesForSquare(r, c);
-              mList.forEach(m => allMoves.push(m));
+              getLegalMovesForSquare(r, c).forEach(m => allMoves.push(m));
             }
           }
         }
@@ -342,10 +411,10 @@ const App = (() => {
         chosen.promotion = 'bQ';
       }
       executeMove(chosen);
-    }, 450);
+    }, 420);
   }
 
-  function requestHint() {
+  function useHint() {
     if (!game || game.gameOver) return;
     const allMoves = [];
     for (let r = 0; r < 8; r++) {
@@ -363,13 +432,6 @@ const App = (() => {
     game.legalMoves = getLegalMovesForSquare(game.hintMove.fromR, game.hintMove.fromC);
     playSound('select');
     renderBoard();
-  }
-
-  function resignMatch() {
-    if (!game || game.gameOver) return;
-    const loser = game.turn;
-    finishGame(loser === 'w' ? 'b' : 'w', `${loser === 'w' ? 'White' : 'Black'} resigned`);
-    renderAll();
   }
 
   function renderBoard() {
@@ -451,10 +513,10 @@ const App = (() => {
   }
 
   function renderHistory() {
-    const histEl = document.getElementById('moveHistory');
+    const histEl = document.getElementById('moveHistoryList');
     if (!histEl || !game) return;
     if (!game.history.length) {
-      histEl.textContent = 'No moves yet';
+      histEl.textContent = 'Game started...';
       return;
     }
     histEl.innerHTML = game.history
@@ -464,8 +526,8 @@ const App = (() => {
   }
 
   function renderCaptured() {
-    const wCapEl = document.getElementById('whiteCaptured');
-    const bCapEl = document.getElementById('blackCaptured');
+    const wCapEl = document.getElementById('capturedByWhite');
+    const bCapEl = document.getElementById('capturedByBlack');
     const glyphs = (typeof ChessEngine !== 'undefined' && ChessEngine.GLYPHS) || {};
     if (wCapEl && game) {
       wCapEl.textContent = game.captured.w.map(p => glyphs[p] || p).join(' ');
@@ -478,46 +540,120 @@ const App = (() => {
   function syncHeader() {
     if (typeof State === 'undefined' || typeof State.get !== 'function') return;
     const d = State.get();
-    const coinEl = document.getElementById('headerCoins') || document.getElementById('coinCount');
-    if (coinEl && typeof d.coins !== 'undefined') {
-      coinEl.textContent = Number(d.coins).toLocaleString();
+    const coinEl = document.getElementById('hdrCoins');
+    if (coinEl && typeof d.coins !== 'undefined') coinEl.textContent = Number(d.coins).toLocaleString();
+    const nameEl = document.getElementById('hdrName');
+    if (nameEl && d.name) nameEl.textContent = d.name;
+    const avEl = document.getElementById('hdrAvatar');
+    if (avEl && d.avatar) avEl.textContent = d.avatar;
+    const sndBtn = document.getElementById('soundToggleBtn');
+    if (sndBtn) sndBtn.textContent = d.sound === false ? '🔇' : '🔊';
+  }
+
+  function toggleSound() {
+    if (typeof State !== 'undefined' && typeof State.get === 'function') {
+      const d = State.get();
+      d.sound = d.sound === false ? true : false;
+      if (typeof State.save === 'function') State.save();
     }
-    const nameEl = document.getElementById('headerPlayerName') || document.getElementById('playerNameDisplay');
-    if (nameEl && d.name) {
-      nameEl.textContent = d.name;
-    }
+    syncHeader();
   }
 
   function saveProfileDetails() {
     if (typeof State === 'undefined' || typeof State.get !== 'function') return;
     const d = State.get();
-    const nameInp = document.getElementById('profileNameInput') || document.getElementById('playerNameInput');
-    const bioInp = document.getElementById('profileBioInput') || document.getElementById('playerBioInput');
-    const titleSel = document.getElementById('profileTitleSelect') || document.getElementById('playerTitleSelect');
-
+    const nameInp = document.getElementById('playerNameInput');
     if (nameInp && nameInp.value.trim()) d.name = nameInp.value.trim();
-    if (bioInp) d.bio = bioInp.value.trim();
-    if (titleSel) d.title = titleSel.value;
-
     if (typeof State.save === 'function') State.save();
     syncHeader();
+    updateMatchLabels();
     closeModal('profileModal');
   }
 
   function switchRulesTab(tabName) {
-    const tab = tabName === 'rules' ? 'rules' : 'guide';
-    document.querySelectorAll('[data-rules-tab]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.rulesTab === tab);
+    const isKing = tabName === 'king';
+    const stdBtn = document.getElementById('tabStdRules');
+    const kingBtn = document.getElementById('tabKingRules');
+    const bodyEl = document.getElementById('rulesContent');
+    if (stdBtn) stdBtn.classList.toggle('active', !isKing);
+    if (kingBtn) kingBtn.classList.toggle('active', isKing);
+    if (bodyEl) {
+      bodyEl.innerHTML = isKing
+        ? '<p>Win matches and tournaments to earn Royal Coins, unlock piece skins & battlegrounds, and climb the leaderboard.</p>'
+        : '<p>Move pieces legally, protect your King, promote pawns reaching the last rank, and checkmate your opponent.</p>';
+    }
+  }
+
+  function populateStaticUIs() {
+    const chatGrid = document.getElementById('quickChatGrid');
+    if (chatGrid) {
+      chatGrid.innerHTML = QUICK_CHATS.map(msg =>
+        `<button type="button" class="ctrl-btn" onclick="App.sendQuickChat('${msg.replace(/'/g, "\\'")}')">${msg}</button>`
+      ).join('');
+    }
+
+    const promoGrid = document.getElementById('promoChoices');
+    if (promoGrid) {
+      promoGrid.innerHTML = PROMO_PIECES.map(code =>
+        `<button type="button" class="promo-btn" onclick="App.selectPromotion('w${code}')">${code === 'Q' ? '♕' : code === 'R' ? '♖' : code === 'B' ? '♗' : '♘'}</button>`
+      ).join('');
+    }
+
+    document.querySelectorAll('#modeSelector .sel-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#modeSelector .sel-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        matchConfig.mode = btn.dataset.val || 'ai';
+        const diffRow = document.getElementById('difficultyRow');
+        if (diffRow) diffRow.style.display = matchConfig.mode === 'ai' ? '' : 'none';
+      });
     });
-    const guidePanel = document.getElementById('rulesGuidePanel');
-    const rulesPanel = document.getElementById('rulesListPanel');
-    if (guidePanel) guidePanel.style.display = tab === 'guide' ? 'block' : 'none';
-    if (rulesPanel) rulesPanel.style.display = tab === 'rules' ? 'block' : 'none';
+
+    document.querySelectorAll('#diffSelector .sel-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#diffSelector .sel-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        matchConfig.diff = Number(btn.dataset.val) || 2;
+      });
+    });
+
+    document.querySelectorAll('#timeSelector .sel-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#timeSelector .sel-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        matchConfig.time = Number(btn.dataset.val) || 0;
+      });
+    });
+
+    document.querySelectorAll('#stakeSelector .sel-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#stakeSelector .sel-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        matchConfig.stake = Number(btn.dataset.val) || 0;
+      });
+    });
+
+    switchRulesTab('std');
+  }
+
+  function sendQuickChat(text) {
+    const el = document.getElementById('myBubble');
+    if (el) el.textContent = text;
+    closeModal('chatModal');
+  }
+
+  function sendCustomChat(e) {
+    if (e) e.preventDefault();
+    const inp = document.getElementById('customChatInput');
+    const val = inp && inp.value.trim();
+    if (!val) return;
+    if (inp) inp.value = '';
+    sendQuickChat(val);
   }
 
   function renderAll() {
     renderBoard();
-    renderClocks();
+    renderClocks(Number(matchConfig.time) <= 0);
     renderHistory();
     renderCaptured();
     syncHeader();
@@ -528,33 +664,6 @@ const App = (() => {
       AudioFX.play(type);
     }
   }
-
-  function setBoardTheme(themeName) {
-    if (typeof State !== 'undefined' && typeof State.setBoardTheme === 'function') {
-      State.setBoardTheme(themeName);
-    } else if (typeof State !== 'undefined' && typeof State.get === 'function') {
-      State.get().boardTheme = themeName;
-      if (typeof State.save === 'function') State.save();
-    }
-    renderBoard();
-  }
-
-  function setSkin(skinName) {
-    if (typeof State !== 'undefined' && typeof State.setSkin === 'function') {
-      State.setSkin(skinName);
-    } else if (typeof State !== 'undefined' && typeof State.get === 'function') {
-      State.get().skin = skinName;
-      if (typeof State.save === 'function') State.save();
-    }
-    renderBoard();
-  }
-
-  function openShop() { openModal('shopModal'); }
-  function openDaily() { openModal('dailyModal'); }
-  function openWheel() { openModal('wheelModal'); }
-  function openProfile() { openModal('profileModal'); }
-  function openLeaderboard() { openModal('leaderboardModal'); }
-  function openChat() { openModal('chatModal'); }
 
   function openModal(id) {
     const el = document.getElementById(id);
@@ -575,7 +684,9 @@ const App = (() => {
   }
 
   function init() {
-    createFreshGame(currentMode);
+    populateStaticUIs();
+    showScreen('lobbyScreen');
+    createFreshGame(matchConfig);
   }
 
   window.addEventListener('DOMContentLoaded', init);
@@ -584,24 +695,20 @@ const App = (() => {
     init,
     createFreshGame,
     startStandardMatch,
-    startTournamentMatch,
+    confirmQuit,
     handleSquareClick,
     selectPromotion,
-    requestHint,
-    resignMatch,
+    handleResultContinue,
+    undoMove,
+    useHint,
+    toggleSound,
+    saveProfileDetails,
+    switchRulesTab,
+    sendQuickChat,
+    sendCustomChat,
     renderBoard,
     renderAll,
     syncHeader,
-    saveProfileDetails,
-    switchRulesTab,
-    setBoardTheme,
-    setSkin,
-    openShop,
-    openDaily,
-    openWheel,
-    openProfile,
-    openLeaderboard,
-    openChat,
     openModal,
     closeModal,
     closeAllModals
