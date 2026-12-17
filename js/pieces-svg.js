@@ -1,15 +1,112 @@
-const SVG_PIECES = {
-  P: `<svg viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#fff" stroke="#111" stroke-width="1.8" stroke-linecap="round"/></svg>`,
-  R: `<svg viewBox="0 0 45 45"><g fill="#fff" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/></g></svg>`,
-  N: `<svg viewBox="0 0 45 45"><g fill="#fff" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3"/><circle cx="15" cy="15.5" r="1" fill="#111"/></g></svg>`,
-  B: `<svg viewBox="0 0 45 45"><g fill="#fff" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.5"/><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" fill="none"/></g></svg>`,
-  Q: `<svg viewBox="0 0 45 45"><g fill="#fff" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.5"/><circle cx="14" cy="9" r="2.5"/><circle cx="22.5" cy="8" r="2.5"/><circle cx="31" cy="9" r="2.5"/><circle cx="39" cy="12" r="2.5"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-13.5V25L7 14l2 12z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/></g></svg>`,
-  K: `<svg viewBox="0 0 45 45"><g fill="#fff" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5" fill="none"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z"/></g></svg>`,
-
-  p: `<svg viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#1e293b" stroke="#000" stroke-width="1.8"/></svg>`,
-  r: `<svg viewBox="0 0 45 45"><g fill="#1e293b" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12.5 32l1.5-2.5h17l1.5 2.5h-20zM12 36v-4h21v4H12z"/><path d="M14 29.5v-13h17v13H14zM14 16.5L11 14h23l-3 2.5H14zM11 14V9h4v2h5V9h5v2h5V9h4v5H11z"/></g></svg>`,
-  n: `<svg viewBox="0 0 45 45"><g fill="#1e293b" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3"/><circle cx="15" cy="15.5" r="1.2" fill="#fff" stroke="none"/></g></svg>`,
-  b: `<svg viewBox="0 0 45 45"><g fill="#1e293b" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.354.49-2.323.47-3-.5 1.354-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.5"/><path d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5" stroke="#fff" fill="none"/></g></svg>`,
-  q: `<svg viewBox="0 0 45 45"><g fill="#1e293b" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.5"/><circle cx="14" cy="9" r="2.5"/><circle cx="22.5" cy="8" r="2.5"/><circle cx="31" cy="9" r="2.5"/><circle cx="39" cy="12" r="2.5"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5 9 26z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/></g></svg>`,
-  k: `<svg viewBox="0 0 45 45"><g fill="#1e293b" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5" fill="none"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z"/></g></svg>`
+const PIECE_STYLES = {
+  neo3d: {
+    label: '3D Neo-Classic',
+    wFill: 'url(#wNeoGrad)',
+    wStroke: '#1e293b',
+    bFill: 'url(#bNeoGrad)',
+    bStroke: '#090d16'
+  },
+  glass3d: {
+    label: '3D Glass',
+    wFill: 'rgba(255, 255, 255, 0.72)',
+    wStroke: '#e2e8f0',
+    bFill: 'rgba(30, 41, 59, 0.78)',
+    bStroke: '#94a3b8'
+  },
+  gold3d: {
+    label: 'Neo-3D Gold',
+    wFill: 'url(#wGoldGrad)',
+    wStroke: '#78350f',
+    bFill: 'url(#bObsidianGrad)',
+    bStroke: '#f59e0b'
+  }
 };
+
+let currentPieceStyle = localStorage.getItem('ck_piece_style') || 'neo3d';
+
+function setPieceStyle(styleKey) {
+  currentPieceStyle = PIECE_STYLES[styleKey] ? styleKey : 'neo3d';
+  localStorage.setItem('ck_piece_style', currentPieceStyle);
+  const sel = document.getElementById('piece-style-select');
+  if (sel) sel.value = currentPieceStyle;
+  if (typeof renderBoard === 'function') renderBoard();
+}
+
+function buildPieceSVG(pieceKey) {
+  const isWhite = pieceKey === pieceKey.toUpperCase();
+  const type = pieceKey.toLowerCase();
+  const palette = PIECE_STYLES[currentPieceStyle] || PIECE_STYLES.neo3d;
+  const fill = isWhite ? palette.wFill : palette.bFill;
+  const stroke = isWhite ? palette.wStroke : palette.bStroke;
+  const accent = isWhite ? '#ffffff' : '#cbd5e1';
+
+  const defs = `
+    <defs>
+      <linearGradient id="wNeoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="65%" stop-color="#e2e8f0"/>
+        <stop offset="100%" stop-color="#94a3b8"/>
+      </linearGradient>
+      <linearGradient id="bNeoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#475569"/>
+        <stop offset="55%" stop-color="#1e293b"/>
+        <stop offset="100%" stop-color="#020617"/>
+      </linearGradient>
+      <linearGradient id="wGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fef08a"/>
+        <stop offset="55%" stop-color="#eab308"/>
+        <stop offset="100%" stop-color="#a16207"/>
+      </linearGradient>
+      <linearGradient id="bObsidianGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#334155"/>
+        <stop offset="100%" stop-color="#090d16"/>
+      </linearGradient>
+      <filter id="pieceShadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="2.2" stdDeviation="1.4" flood-color="#000000" flood-opacity="0.45"/>
+      </filter>
+    </defs>
+  `;
+
+  const shapes = {
+    p: `
+      <circle cx="22.5" cy="13.5" r="5.2" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+      <path d="M16.5 21.5c0-2.5 2.6-4 6-4s6 1.5 6 4c0 2.1-1.3 3.7-3.2 4.4l4.7 8.1H14l4.7-8.1c-1.9-.7-2.2-2.3-2.2-4.4z" fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+      <rect x="11.5" y="34" width="22" height="4.5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+    `,
+    r: `
+      <rect x="12.5" y="34" width="20" height="4.5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+      <path d="M15 34l1.5-15h12L30 34z" fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M13 11h4v3h3.5v-3h4v3H28v-3h4v8H13z" fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+    `,
+    n: `
+      <rect x="12" y="34" width="21" height="4.5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+      <path d="M14.5 34c.5-7 3.5-10 7-13l-2.5-2.5c-2.5 1-4.5 0-5-2-.6-2.2 1.4-5.5 5-7.5 3.8-2.1 9.5-1 11.5 4 2 5 0 11.5-2.5 16l2 5H14.5z" fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="19.5" cy="12.5" r="1.4" fill="${accent}"/>
+    `,
+    b: `
+      <rect x="12.5" y="34" width="20" height="4.5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+      <path d="M22.5 8.5c-4.5 4.2-7 8.5-7 13 0 3.6 2.2 6.2 4.5 7.5L17.5 34h10l-2.5-5c2.3-1.3 4.5-3.9 4.5-7.5 0-4.5-2.5-8.8-7-13z" fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M22.5 14v6M19.5 17h6" stroke="${accent}" stroke-width="1.6" stroke-linecap="round"/>
+    `,
+    q: `
+      <rect x="11.5" y="34" width="22" height="4.5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+      <path d="M13.5 34L10 15l7.5 7 5-12 5 12 7.5-7L31.5 34z" fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="10" cy="13" r="2" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
+      <circle cx="22.5" cy="8.5" r="2.2" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
+      <circle cx="35" cy="13" r="2" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
+    `,
+    k: `
+      <rect x="11.5" y="34" width="22" height="4.5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+      <path d="M15 34l1-12c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6l1 12H15z" fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M22.5 7v8M19 10.5h7" stroke="${fill}" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M22.5 7v8M19 10.5h7" stroke="${stroke}" stroke-width="1.4" stroke-linecap="round"/>
+    `
+  };
+
+  return `<svg viewBox="0 0 45 45" style="filter:url(#pieceShadow)">${defs}${shapes[type] || shapes.p}</svg>`;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const sel = document.getElementById('piece-style-select');
+  if (sel) sel.value = currentPieceStyle;
+});

@@ -37,7 +37,7 @@ function renderBoard() {
         const span = document.createElement('span');
         span.className = 'piece';
         const key = piece.color === 'w' ? piece.type.toUpperCase() : piece.type;
-        span.innerHTML = SVG_PIECES[key] || '';
+        span.innerHTML = typeof buildPieceSVG === 'function' ? buildPieceSVG(key) : '';
         sq.appendChild(span);
 
         if (piece.type === 'k' && piece.color === game.turn() && game.in_check()) {
