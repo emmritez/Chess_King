@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Chess King — EmmRitez Hub</title>
+  <title>Chess King — EmmRitez</title>
   <link rel="icon" type="image/svg+xml" href="./logo.svg">
   <link rel="apple-touch-icon" href="./logo.svg">
   <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#1e293b">
+  <meta name="theme-color" content="#0f172a">
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
@@ -18,41 +18,42 @@
 </head>
 <body>
 
-  <!-- Home Menu Screen -->
+  <!-- Home Menu Screen (Option 2: Glassmorphism + Hero Card) -->
   <div id="screen-menu" class="screen active">
-    <div class="top-utility">
+    <div class="top-utility glass-panel">
       <button class="icon-btn" id="btn-avatar" onclick="cycleAvatar()" title="Avatar">👑</button>
       <input type="text" id="player-name-input" class="inline-name" placeholder="Enter your name" onchange="saveProfileSettings()">
-      <button class="ctrl-btn install-pill" id="btn-install-top" onclick="triggerAppInstall()">⬇ Install</button>
+      <button class="ctrl-btn install-pill" id="btn-install-top" onclick="triggerAppInstall()">⬇ Install App</button>
       <button class="ctrl-btn" id="btn-lang" onclick="toggleLanguage()">EN | HI</button>
     </div>
 
     <div class="logo">
-      <img src="./logo.svg" alt="Chess King Logo" class="brand-logo-img">
       <h1>♔ CHESS KING</h1>
-      <div class="brand-tag">BY EMM RITEZ HUB • RITESH SRIVASTAVA</div>
+      <div class="brand-tag">Developed with ❤️ by Ritesh Srivastava &lt;EmmRitez&gt;</div>
       <p id="lbl-subtitle">Play Offline & Online Anywhere</p>
     </div>
 
-    <div class="install-card" id="install-banner">
-      <div class="install-copy">
-        <strong>Install Chess King App</strong>
-        <span>Play offline anytime from Home Screen</span>
-      </div>
-      <button class="install-action-btn" onclick="triggerAppInstall()">INSTALL NOW</button>
+    <div class="hero-card glass-panel">
+      <img src="./logo.svg" alt="Chess King 3D Hero" class="hero-artwork">
+      <span class="hero-badge">Ready to Play</span>
     </div>
 
-    <div class="theme-row">
+    <div class="style-row glass-panel">
       <select id="theme-select" onchange="applyBoardTheme(this.value)">
-        <option value="classic">Classic Green</option>
-        <option value="wood">Wooden</option>
-        <option value="ocean">Ocean Blue</option>
-        <option value="slate">Dark Slate</option>
-        <option value="royal">Royal Purple</option>
+        <option value="classic">Board: Classic Green</option>
+        <option value="wood">Board: Wooden</option>
+        <option value="ocean">Board: Ocean Blue</option>
+        <option value="slate">Board: Dark Slate</option>
+        <option value="royal">Board: Royal Purple</option>
+      </select>
+      <select id="piece-style-select" onchange="setPieceStyle(this.value)">
+        <option value="neo3d">Pieces: 3D Neo-Classic</option>
+        <option value="glass3d">Pieces: 3D Glass</option>
+        <option value="gold3d">Pieces: Neo-3D Gold</option>
       </select>
     </div>
 
-    <div class="timer-selector">
+    <div class="timer-selector glass-panel">
       <button class="time-btn" onclick="setTimerOption(0, this)">∞</button>
       <button class="time-btn" onclick="setTimerOption(3, this)">3m</button>
       <button class="time-btn" onclick="setTimerOption(5, this)">5m</button>
@@ -60,22 +61,22 @@
     </div>
 
     <div class="menu-buttons">
-      <button class="btn btn-primary" id="btn-ai-easy" onclick="startAI('easy')">🤖 vs Computer (Easy)</button>
-      <button class="btn btn-primary" id="btn-ai-med" onclick="startAI('medium')">🧠 vs Computer (Medium)</button>
-      <button class="btn btn-primary" id="btn-ai-hard" onclick="startAI('hard')">🔥 vs Computer (Hard)</button>
-      <button class="btn btn-secondary" id="btn-local" onclick="startLocal()">👥 Pass & Play (2 Players)</button>
-      <button class="btn btn-online" id="btn-online" onclick="openOnlineLobby()">🌐 Play Online with Friend</button>
-      <button class="btn btn-back" id="btn-puzzle" onclick="startPuzzleMode(0)">🧩 Daily Tactical Puzzles</button>
+      <button class="btn glass-btn btn-primary" id="btn-ai-easy" onclick="startAI('easy')">🤖 vs Computer (Easy)</button>
+      <button class="btn glass-btn btn-primary" id="btn-ai-med" onclick="startAI('medium')">🧠 vs Computer (Medium)</button>
+      <button class="btn glass-btn btn-primary" id="btn-ai-hard" onclick="startAI('hard')">🔥 vs Computer (Hard)</button>
+      <button class="btn glass-btn btn-secondary" id="btn-local" onclick="startLocal()">👥 Pass & Play (2 Players)</button>
+      <button class="btn glass-btn btn-online" id="btn-online" onclick="openOnlineLobby()">🌐 Play Online with Friend</button>
+      <button class="btn glass-btn btn-back" id="btn-puzzle" onclick="startPuzzleMode(0)">🧩 Daily Tactical Puzzles</button>
     </div>
 
     <div class="stats-bar" id="stats-summary">Played: 0 | W: 0 | L: 0 | D: 0 | Streak: 0 (Best: 0)</div>
-    <div class="footer-brand">© 2026 EmmRitez Hub • Created by Ritesh Srivastava</div>
+    <div class="footer-brand">Developed with ❤️ by Ritesh Srivastava &lt;EmmRitez&gt;</div>
   </div>
 
   <!-- Online Lobby Screen -->
   <div id="screen-online" class="screen">
     <h2>Online Multiplayer</h2>
-    <div class="card">
+    <div class="card glass-panel">
       <button class="btn btn-primary" onclick="createRoom()">➕ Create Room Code</button>
       <div id="host-info" class="hidden">
         <p>Apne dost ko ye code bhejo:</p>
@@ -85,7 +86,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card glass-panel">
       <input type="text" id="join-code-input" placeholder="Enter Room Code" autocomplete="off">
       <button class="btn btn-online" onclick="joinRoom()">🔗 Join Room</button>
       <p class="status-text" id="join-status"></p>
@@ -127,14 +128,31 @@
       <button class="ctrl-btn" onclick="resignOnlineGame()">🏳️ Resign</button>
     </div>
 
-    <div id="quick-chat-bar" class="chat-chips"></div>
-    <div id="chat-feed" class="chat-feed"></div>
+    <!-- Custom Chat + Chat Theme + Quick Chips -->
+    <div class="chat-section glass-panel">
+      <div class="chat-header-row">
+        <span>💬 Chat</span>
+        <select id="chat-theme-select" onchange="setChatTheme(this.value)">
+          <option value="glass">Theme: Glass Dark</option>
+          <option value="emerald">Theme: Emerald</option>
+          <option value="amber">Theme: Amber Gold</option>
+        </select>
+      </div>
+      <div id="chat-feed" class="chat-feed chat-theme-glass"></div>
+      <div id="quick-chat-bar" class="chat-chips"></div>
+      <div class="custom-chat-box">
+        <input type="text" id="custom-chat-input" placeholder="Type a custom message..." onkeydown="handleChatKeyDown(event)">
+        <button type="button" class="send-chat-btn" onclick="sendCustomChat()">Send</button>
+      </div>
+    </div>
+
     <div id="move-history-list" class="history-box"></div>
 
     <div class="pgn-actions">
       <button class="ctrl-btn" onclick="copyPGN()">📋 Copy PGN</button>
       <button class="ctrl-btn" onclick="downloadPGN()">⬇ Save PGN</button>
     </div>
+    <div class="footer-brand">Developed with ❤️ by Ritesh Srivastava &lt;EmmRitez&gt;</div>
   </div>
 
   <!-- Pawn Promotion Modal -->
