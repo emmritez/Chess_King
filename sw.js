@@ -1,4 +1,4 @@
-const CACHE = 'chess-king-emmritez-v4';
+const CACHE = 'chess-king-emmritez-v5';
 const ASSETS = [
   './',
   './index.html',
