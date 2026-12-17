@@ -1,0 +1,25 @@
+{
+  "name": "Chess King — EmmRitez Hub",
+  "short_name": "ChessKing",
+  "description": "Online & Offline Multiplayer Chess PWA by Ritesh Srivastava (EmmRitez Hub)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#1e293b",
+  "icons": [
+    {
+      "src": "./logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./logo.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
