@@ -1,8 +1,28 @@
+.glass-panel {
+  background: rgba(30, 41, 59, 0.56);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.glass-btn {
+  background: rgba(30, 41, 59, 0.72) !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+.glass-btn.btn-online {
+  background: rgba(16, 185, 129, 0.28) !important;
+  border-color: rgba(52, 211, 153, 0.55) !important;
+}
+
 .top-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 6px 0;
+  padding: 4px 0;
 }
 
 .top-utility {
@@ -10,13 +30,14 @@
   gap: 6px;
   align-items: center;
   width: 100%;
-  margin-bottom: 10px;
+  padding: 6px 8px;
+  margin-bottom: 8px;
 }
 
 .inline-name {
   margin-bottom: 0 !important;
   text-align: left !important;
-  padding: 8px 10px !important;
+  padding: 7px 9px !important;
   font-size: 13px !important;
 }
 
@@ -25,57 +46,42 @@
   white-space: nowrap;
 }
 
-.brand-logo-img {
-  width: 58px;
-  height: 58px;
-  border-radius: 14px;
-  margin-bottom: 6px;
+.hero-card {
+  position: relative;
+  width: 100%;
+  height: 112px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 8px;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(30, 41, 59, 0.72));
+}
+
+.hero-artwork {
+  width: 78px;
+  height: 78px;
+  border-radius: 18px;
+}
+
+.hero-badge {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(15, 23, 42, 0.75);
+  color: #7dd3fc;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(125, 211, 252, 0.35);
 }
 
 .brand-tag {
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 1px;
   color: #facc15;
-  margin-bottom: 4px;
-}
-
-.install-card {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  background: rgba(16, 185, 129, 0.14);
-  border: 1px solid rgba(16, 185, 129, 0.45);
-  border-radius: 12px;
-  padding: 10px 12px;
-  margin-bottom: 10px;
-  text-align: left;
-}
-
-.install-copy strong {
-  display: block;
-  font-size: 13px;
-  color: #f8fafc;
-}
-
-.install-copy span {
-  display: block;
-  font-size: 11px;
-  color: #cbd5e1;
-}
-
-.install-action-btn {
-  background: var(--online);
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  padding: 8px 10px;
-  font-size: 11px;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
+  margin-bottom: 2px;
 }
 
 .footer-brand {
@@ -85,24 +91,28 @@
   text-align: center;
 }
 
-.theme-row {
+.style-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
   width: 100%;
-  margin-bottom: 10px;
+  padding: 6px;
+  margin-bottom: 8px;
 }
 
-#theme-select {
+#theme-select, #piece-style-select, #chat-theme-select {
   width: 100%;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: var(--surface);
+  padding: 7px 8px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.85);
   color: var(--text);
-  border: 1px solid #334155;
-  font-size: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  font-size: 12px;
 }
 
 .stats-bar {
-  margin-top: 8px;
-  font-size: 12px;
+  margin-top: 6px;
+  font-size: 11px;
   color: var(--text-muted);
   text-align: center;
 }
@@ -111,18 +121,18 @@
   background: var(--surface);
   border: none;
   color: #fff;
-  font-size: 18px;
-  min-width: 40px;
-  height: 40px;
+  font-size: 17px;
+  min-width: 36px;
+  height: 36px;
   border-radius: 10px;
   cursor: pointer;
 }
 
 #game-status {
   font-weight: 700;
-  font-size: 14px;
+  font-size: 13px;
   background: var(--surface);
-  padding: 6px 14px;
+  padding: 6px 12px;
   border-radius: 20px;
 }
 
@@ -131,8 +141,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 6px;
-  padding: 4px 2px;
-  font-size: 13px;
+  padding: 3px 2px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-muted);
 }
@@ -149,10 +159,10 @@
 .clock {
   background: var(--surface);
   color: var(--text);
-  padding: 3px 10px;
+  padding: 3px 9px;
   border-radius: 8px;
   font-family: monospace;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .clock.active-clock {
@@ -162,19 +172,21 @@
 
 .timer-selector {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   justify-content: center;
   width: 100%;
-  margin-bottom: 12px;
+  padding: 6px;
+  margin-bottom: 8px;
 }
 
 .time-btn {
   flex: 1;
-  padding: 8px;
-  background: var(--surface);
+  padding: 6px;
+  background: rgba(15, 23, 42, 0.65);
   color: var(--text-muted);
-  border: 1px solid #334155;
+  border: 1px solid rgba(148, 163, 184, 0.25);
   border-radius: 8px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -191,7 +203,7 @@
   justify-content: center;
   align-items: center;
   width: 100%;
-  min-height: 240px;
+  min-height: 210px;
 }
 
 #chessboard {
@@ -199,10 +211,10 @@
   grid-template-columns: repeat(8, 1fr);
   grid-template-rows: repeat(8, 1fr);
   width: 100%;
-  max-width: 390px;
+  max-width: 350px;
   aspect-ratio: 1 / 1;
   border: 4px solid #334155;
-  border-radius: 6px;
+  border-radius: 8px;
   overflow: hidden;
 }
 
@@ -250,25 +262,25 @@
 }
 
 .piece svg {
-  width: 85%;
-  height: 85%;
+  width: 88%;
+  height: 88%;
   display: block;
 }
 
 .game-controls {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  padding: 6px 0;
+  gap: 5px;
+  padding: 5px 0;
 }
 
 .ctrl-btn {
   background: var(--surface);
   color: #fff;
   border: none;
-  padding: 8px;
+  padding: 7px;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -278,9 +290,59 @@
   cursor: not-allowed;
 }
 
+.chat-section {
+  padding: 6px 8px;
+  margin-top: 2px;
+}
+
+.chat-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.chat-header-row select {
+  max-width: 150px;
+}
+
+.chat-feed {
+  border-radius: 8px;
+  padding: 5px 7px;
+  font-size: 11px;
+  max-height: 52px;
+  overflow-y: auto;
+  margin-bottom: 5px;
+}
+
+.chat-theme-glass {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.chat-theme-emerald {
+  background: rgba(6, 78, 59, 0.65);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+
+.chat-theme-amber {
+  background: rgba(120, 53, 15, 0.65);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+}
+
+.chat-bubble {
+  margin-bottom: 3px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
 .chat-chips {
   display: flex;
-  gap: 6px;
+  gap: 5px;
   overflow-x: auto;
   padding-bottom: 4px;
 }
@@ -289,19 +351,43 @@
   background: #334155;
   color: #fff;
   border: none;
-  border-radius: 14px;
-  padding: 4px 10px;
-  font-size: 11px;
+  border-radius: 12px;
+  padding: 3px 8px;
+  font-size: 10px;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.chat-feed, .history-box {
+.custom-chat-box {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+#custom-chat-input {
+  margin-bottom: 0 !important;
+  text-align: left !important;
+  padding: 6px 8px !important;
+  font-size: 12px !important;
+}
+
+.send-chat-btn {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.history-box {
   background: var(--surface);
   border-radius: 8px;
-  padding: 6px 8px;
-  font-size: 12px;
-  max-height: 46px;
+  padding: 5px 7px;
+  font-size: 11px;
+  max-height: 38px;
   overflow-y: auto;
   margin-top: 4px;
 }
@@ -311,7 +397,7 @@
 .pgn-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  gap: 5px;
   margin-top: 4px;
 }
 
